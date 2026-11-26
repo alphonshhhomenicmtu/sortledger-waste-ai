@@ -1,0 +1,25 @@
+{
+  "name": "sortledger-waste-ai",
+  "version": "1.0.0",
+  "description": "Municipal & Campus Smart Waste-Contamination Auditor, Diversion-ROI Calculator & Collection Route Optimizer",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build --base=./",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "keywords": [
+    "sustainability",
+    "waste-management",
+    "route-optimization",
+    "typescript",
+    "hackathon"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.3",
+    "vitest": "^2.1.8"
+  }
+}
