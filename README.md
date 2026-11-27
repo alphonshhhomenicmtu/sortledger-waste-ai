@@ -2,7 +2,7 @@
 
 **Municipal & Campus Smart Waste-Contamination Auditor, Diversion-ROI Calculator & 2-Opt Collection Route Optimizer**
 
-Built for **Arbiter Hacks V1 — Rethinking Waste Track**.
+Built for **Arbiter Hacks V1: Rethinking Waste Track**.
 
 ## Live Demo & Deck
 
@@ -11,11 +11,11 @@ Built for **Arbiter Hacks V1 — Rethinking Waste Track**.
 
 ## Why SortLedger AI
 
-Municipalities and university campuses lose millions annually to two linked operational failures:
-1. **Single-Stream MRF Contamination**: Just >12% contamination (film plastic, EPS foam, food-soiled paper) or a single stray lithium battery triggers Material Recovery Facility (MRF) load rejection, wiping out commodity recovery and risking compactor fires.
-2. **Static Daily Collection Routes**: Refuse trucks burn diesel visiting half-empty bins on fixed schedules instead of adapting to live bin fill levels and shortest-path routing.
+Two failures show up on the same route:
+1. **Single-Stream MRF Contamination**: Contamination above 12% (film plastic, EPS foam, food-soiled paper), or one stray lithium battery, gets a Material Recovery Facility (MRF) load rejected. Commodity recovery goes to zero and the compactor fire risk goes up.
+2. **Static Daily Collection Routes**: Trucks still drive the fixed loop past bins that are half empty, instead of skipping anything under the fill cutoff and taking a shorter path.
 
-SortLedger AI unifies **12-class material auditing**, **2-opt smart-fill vehicle routing**, and **annualized municipal budget ROI** into a fast, zero-backend TypeScript web console with 1-click RFC-4180 CSV & JSON compliance exports.
+SortLedger AI keeps **12-class material auditing**, **2-opt fill-aware routing**, and the **annual fleet budget** in one TypeScript page. No backend. CSV and JSON export follow RFC-4180.
 
 ## Architecture
 

@@ -5,3 +5,6 @@ dist/
 .env
 .env.*
 coverage/
+*.mp4
+!docs/demo-narrated-1080p.mp4
+docs/demo-1080p.mp4
