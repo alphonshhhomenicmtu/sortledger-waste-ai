@@ -1,5 +1,8 @@
 # SortLedger AI
 
+
+- **Narrated 1080p Demo (YouTube)**: https://www.youtube.com/watch?v=KxDzU-mpCJE
+
 **Municipal & Campus Smart Waste-Contamination Auditor, Diversion-ROI Calculator & 2-Opt Collection Route Optimizer**
 
 Built for **Arbiter Hacks V1: Rethinking Waste Track**.
