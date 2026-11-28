@@ -15,7 +15,7 @@ Built for **Arbiter Hacks V1: Rethinking Waste Track**.
 ## Why SortLedger AI
 
 Two failures show up on the same route:
-1. **Single-Stream MRF Contamination**: Contamination above 12% (film plastic, EPS foam, food-soiled paper), or one stray lithium battery, gets a Material Recovery Facility (MRF) load rejected. Commodity recovery goes to zero and the compactor fire risk goes up.
+1. **Single-Stream MRF Contamination**: A Material Recovery Facility (MRF) load is rejected only when contamination exceeds 12% (film plastic, EPS foam, food-soiled paper, and other non-diverted weight). A rejected load keeps 35% of its recyclable commodity value. One stray lithium battery does not reject the load or zero that value by itself. It raises a critical compactor-fire flag and a per-kilogram surcharge. The load is rejected only if that battery weight pushes the contamination share above 12%.
 2. **Static Daily Collection Routes**: Trucks still drive the fixed loop past bins that are half empty, instead of skipping anything under the fill cutoff and taking a shorter path.
 
 SortLedger AI keeps **12-class material auditing**, **2-opt fill-aware routing**, and the **annual fleet budget** in one TypeScript page. No backend. CSV and JSON export follow RFC-4180.
