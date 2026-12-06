@@ -145,10 +145,7 @@ function renderDistrictSvg(
   `;
 }
 
-function render(): void {
-  const root = document.getElementById('app');
-  if (!root) return;
-
+function computeViewModel() {
   const audit = auditWasteStream(getStreamItems(), {
     landfillTippingFeeUsdPerTon: state.tippingFeeUsdPerTon
   });
@@ -174,6 +171,101 @@ function render(): void {
   const ledgerRecord = createAuditRecord(activePreset.name, DEFAULT_DEPOT.name, audit, route);
   const csvPreview = exportAuditLogsToCsv([ledgerRecord]);
 
+  return { audit, route, activePreset, roi, ledgerRecord, csvPreview };
+}
+
+function renderKpiCardsHtml(vm: ReturnType<typeof computeViewModel>): string {
+  const { audit, route, roi } = vm;
+  return `
+    <div class="kpi-card">
+      <div class="kpi-label">Diversion Rate</div>
+      <div class="kpi-value text-emerald">${audit.diversionRatePct.toFixed(1)}%</div>
+      <div class="kpi-sub">${audit.totalWeightKg.toFixed(1)} kg total inspected</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Contamination &amp; Risk</div>
+      <div class="kpi-value ${audit.mrfRejected ? 'text-rose' : 'text-amber'}">${audit.contaminationRatePct.toFixed(1)}%</div>
+      <div class="kpi-sub">${audit.mrfRejected ? 'MRF Rejection Triggered (&gt;12%)' : 'Within MRF Acceptance (&le;12%)'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Net Load Value</div>
+      <div class="kpi-value ${audit.netDiversionValueUsd >= 0 ? 'text-emerald' : 'text-rose'}">$${audit.netDiversionValueUsd.toFixed(2)}</div>
+      <div class="kpi-sub">Recovery + Tipping - $${audit.mrfPenaltyRiskUsd.toFixed(0)} penalty</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">2-Opt Route Savings</div>
+      <div class="kpi-value text-sky">${route.distanceSavedPct.toFixed(1)}%</div>
+      <div class="kpi-sub">${route.distanceSavedKm.toFixed(2)} km &amp; ${route.co2eSavedKg.toFixed(1)} kg CO2e saved</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Annualized Municipal ROI</div>
+      <div class="kpi-value text-emerald">$${Math.round(roi.netAnnualBenefitUsd).toLocaleString()}</div>
+      <div class="kpi-sub">${roi.roiPct.toFixed(0)}% ROI · ${roi.annualCo2eAvoidedMetricTons.toFixed(0)} tCO2e/yr</div>
+    </div>
+  `;
+}
+
+function renderRouteStatsHtml(route: ReturnType<typeof optimizeCollectionRoute>): string {
+  return `
+    <div class="mini-stat">
+      <span>Bins Collected / Skipped</span>
+      <strong>${route.smartOrder.length} / ${route.skippedBins.length}</strong>
+    </div>
+    <div class="mini-stat">
+      <span>Diesel Saved / Run</span>
+      <strong>${route.fuelSavedLiters.toFixed(2)} L</strong>
+    </div>
+    <div class="mini-stat">
+      <span>Crew Time Saved</span>
+      <strong>${route.hoursSaved.toFixed(2)} hr</strong>
+    </div>
+  `;
+}
+
+function renderRoiStatsHtml(roi: ReturnType<typeof simulateAnnualMunicipalRoi>): string {
+  return `
+    <div class="mini-stat">
+      <span>Diversion + Tipping / Yr</span>
+      <strong class="text-emerald">$${Math.round(roi.annualTippingAndCommodityUsd).toLocaleString()}</strong>
+    </div>
+    <div class="mini-stat">
+      <span>Fuel + Labor Saved / Yr</span>
+      <strong class="text-sky">$${Math.round(roi.annualFuelSavingsUsd + roi.annualLaborSavingsUsd).toLocaleString()}</strong>
+    </div>
+    <div class="mini-stat">
+      <span>MRF Penalty Exposure</span>
+      <strong class="text-rose">$${Math.round(roi.annualPenaltyExposureUsd).toLocaleString()}</strong>
+    </div>
+  `;
+}
+
+function updateDynamicRouteViews(): void {
+  const vm = computeViewModel();
+  const kpiGrid = document.getElementById('kpi-grid');
+  if (kpiGrid) kpiGrid.innerHTML = renderKpiCardsHtml(vm);
+  const swapBadge = document.getElementById('route-swaps');
+  if (swapBadge) swapBadge.textContent = `${vm.route.twoOptSwaps} 2-opt swaps`;
+  const thresholdLabel = document.getElementById('threshold-val');
+  if (thresholdLabel) thresholdLabel.textContent = `${state.fillThresholdPct}%`;
+  const mapWrap = document.getElementById('map-wrap');
+  if (mapWrap) mapWrap.innerHTML = renderDistrictSvg(vm.route);
+  const routeStats = document.getElementById('route-stats');
+  if (routeStats) routeStats.innerHTML = renderRouteStatsHtml(vm.route);
+  const auditIdEl = document.getElementById('roi-audit-id');
+  if (auditIdEl) auditIdEl.textContent = `Audit ID: ${vm.ledgerRecord.auditId}`;
+  const roiStats = document.getElementById('roi-summary-stats');
+  if (roiStats) roiStats.innerHTML = renderRoiStatsHtml(vm.roi);
+  const ledgerEl = document.getElementById('ledger-preview');
+  if (ledgerEl) ledgerEl.textContent = vm.csvPreview;
+}
+
+function render(): void {
+  const root = document.getElementById('app');
+  if (!root) return;
+
+  const vm = computeViewModel();
+  const { audit, route, roi, ledgerRecord, csvPreview } = vm;
+
   root.innerHTML = `
     <div class="shell">
       <header class="topbar">
@@ -191,32 +283,8 @@ function render(): void {
         </div>
       </header>
 
-      <section class="kpi-grid">
-        <div class="kpi-card">
-          <div class="kpi-label">Diversion Rate</div>
-          <div class="kpi-value text-emerald">${audit.diversionRatePct.toFixed(1)}%</div>
-          <div class="kpi-sub">${audit.totalWeightKg.toFixed(1)} kg total inspected</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Contamination &amp; Risk</div>
-          <div class="kpi-value ${audit.mrfRejected ? 'text-rose' : 'text-amber'}">${audit.contaminationRatePct.toFixed(1)}%</div>
-          <div class="kpi-sub">${audit.mrfRejected ? 'MRF Rejection Triggered (>12%)' : 'Within MRF Acceptance (<12%)'}</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Net Load Value</div>
-          <div class="kpi-value ${audit.netDiversionValueUsd >= 0 ? 'text-emerald' : 'text-rose'}">$${audit.netDiversionValueUsd.toFixed(2)}</div>
-          <div class="kpi-sub">Recovery + Tipping - $${audit.mrfPenaltyRiskUsd.toFixed(0)} penalty</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">2-Opt Route Savings</div>
-          <div class="kpi-value text-sky">${route.distanceSavedPct.toFixed(1)}%</div>
-          <div class="kpi-sub">${route.distanceSavedKm.toFixed(2)} km &amp; ${route.co2eSavedKg.toFixed(1)} kg CO2e saved</div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-label">Annualized Municipal ROI</div>
-          <div class="kpi-value text-emerald">$${Math.round(roi.netAnnualBenefitUsd).toLocaleString()}</div>
-          <div class="kpi-sub">${roi.roiPct.toFixed(0)}% ROI · ${roi.annualCo2eAvoidedMetricTons.toFixed(0)} tCO2e/yr</div>
-        </div>
+      <section class="kpi-grid" id="kpi-grid">
+        ${renderKpiCardsHtml(vm)}
       </section>
 
       <section class="main-grid">
@@ -269,31 +337,20 @@ function render(): void {
         <div class="panel">
           <div class="panel-header">
             <h2 class="panel-title">2. 2-Opt Smart-Fill Route Optimizer</h2>
-            <span class="tag tag-recyclable">${route.twoOptSwaps} 2-opt swaps</span>
+            <span class="tag tag-recyclable" id="route-swaps">${route.twoOptSwaps} 2-opt swaps</span>
           </div>
 
           <div class="slider-row">
-            <label for="threshold-slider">Fill Threshold: <strong>${state.fillThresholdPct}%</strong></label>
+            <label for="threshold-slider">Fill Threshold: <strong id="threshold-val">${state.fillThresholdPct}%</strong></label>
             <input id="threshold-slider" type="range" min="0" max="95" step="5" value="${state.fillThresholdPct}" />
           </div>
 
-          <div class="map-wrap">
+          <div class="map-wrap" id="map-wrap">
             ${renderDistrictSvg(route)}
           </div>
 
-          <div class="route-stats">
-            <div class="mini-stat">
-              <span>Bins Collected / Skipped</span>
-              <strong>${route.smartOrder.length} / ${route.skippedBins.length}</strong>
-            </div>
-            <div class="mini-stat">
-              <span>Diesel Saved / Run</span>
-              <strong>${route.fuelSavedLiters.toFixed(2)} L</strong>
-            </div>
-            <div class="mini-stat">
-              <span>Crew Time Saved</span>
-              <strong>${route.hoursSaved.toFixed(2)} hr</strong>
-            </div>
+          <div class="route-stats" id="route-stats">
+            ${renderRouteStatsHtml(route)}
           </div>
         </div>
       </section>
@@ -301,7 +358,7 @@ function render(): void {
       <section class="panel">
         <div class="panel-header">
           <h2 class="panel-title">3. Annualized Municipal Budget ROI &amp; Compliance Ledger</h2>
-          <span style="font-size:0.8rem;color:var(--text-muted)">Audit ID: ${ledgerRecord.auditId}</span>
+          <span id="roi-audit-id" style="font-size:0.8rem;color:var(--text-muted)">Audit ID: ${ledgerRecord.auditId}</span>
         </div>
         <div class="roi-grid">
           <div class="form-grid">
@@ -331,21 +388,10 @@ function render(): void {
             </label>
           </div>
           <div>
-            <div class="route-stats">
-              <div class="mini-stat">
-                <span>Diversion + Tipping / Yr</span>
-                <strong class="text-emerald">$${Math.round(roi.annualTippingAndCommodityUsd).toLocaleString()}</strong>
-              </div>
-              <div class="mini-stat">
-                <span>Fuel + Labor Saved / Yr</span>
-                <strong class="text-sky">$${Math.round(roi.annualFuelSavingsUsd + roi.annualLaborSavingsUsd).toLocaleString()}</strong>
-              </div>
-              <div class="mini-stat">
-                <span>MRF Penalty Exposure</span>
-                <strong class="text-rose">$${Math.round(roi.annualPenaltyExposureUsd).toLocaleString()}</strong>
-              </div>
+            <div class="route-stats" id="roi-summary-stats">
+              ${renderRoiStatsHtml(roi)}
             </div>
-            <div class="ledger-preview">${escapeHtml(csvPreview)}</div>
+            <div class="ledger-preview" id="ledger-preview">${escapeHtml(csvPreview)}</div>
           </div>
         </div>
       </section>
@@ -373,11 +419,11 @@ function render(): void {
     });
   });
 
-  // Bind fill threshold slider
+  // Bind fill threshold slider in place so dragging stays smooth without DOM replacement
   const slider = document.getElementById('threshold-slider') as HTMLInputElement | null;
   slider?.addEventListener('input', () => {
     state.fillThresholdPct = Number(slider.value);
-    render();
+    updateDynamicRouteViews();
   });
 
   // Bind ROI inputs
@@ -389,21 +435,27 @@ function render(): void {
       render();
     });
   };
-  bindNum('roi-fleet', (v) => (state.fleetSize = Math.max(1, v)));
-  bindNum('roi-days', (v) => (state.collectionDaysPerYear = Math.max(1, v)));
+  bindNum('roi-fleet', (v) => (state.fleetSize = Math.max(1, Math.round(v))));
+  bindNum('roi-days', (v) => (state.collectionDaysPerYear = Math.min(365, Math.max(1, Math.round(v)))));
   bindNum('roi-tipping', (v) => (state.tippingFeeUsdPerTon = v));
   bindNum('roi-diesel', (v) => (state.dieselUsdPerLiter = v));
   bindNum('roi-crew', (v) => (state.crewHourlyUsd = v));
   bindNum('roi-platform', (v) => (state.annualPlatformCostPerTruckUsd = v));
 
-  // Bind exports
+  // Bind exports (always recompute fresh state so slider updates are reflected immediately)
   document.getElementById('btn-export-csv')?.addEventListener('click', () => {
-    downloadTextFile(`sortledger-${ledgerRecord.auditId}.csv`, csvPreview, 'text/csv;charset=utf-8');
+    const latest = computeViewModel();
+    downloadTextFile(
+      `sortledger-${latest.ledgerRecord.auditId}.csv`,
+      latest.csvPreview,
+      'text/csv;charset=utf-8'
+    );
   });
   document.getElementById('btn-export-json')?.addEventListener('click', () => {
-    const json = exportAuditLogsToJson([ledgerRecord]);
+    const latest = computeViewModel();
+    const json = exportAuditLogsToJson([latest.ledgerRecord]);
     downloadTextFile(
-      `sortledger-${ledgerRecord.auditId}.json`,
+      `sortledger-${latest.ledgerRecord.auditId}.json`,
       json,
       'application/json;charset=utf-8'
     );

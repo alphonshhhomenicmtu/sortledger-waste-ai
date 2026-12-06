@@ -219,6 +219,7 @@ export function optimizeCollectionRoute(
   const twoOpt = twoOptImprove(depot, nnOrder, mode);
   let smartOrder = twoOpt.order;
   let smartDistanceKm = tourDistanceKm(depot, smartOrder, mode);
+  let twoOptSwaps = twoOpt.swaps;
 
   // Guarantee monotonicity when fillThresholdPct === 0 and staticOrder happened to be shorter than NN+2opt
   if (smartCandidates.length === staticOrder.length && staticDistanceKm < smartDistanceKm) {
@@ -227,6 +228,7 @@ export function optimizeCollectionRoute(
     if (staticOptDist <= smartDistanceKm) {
       smartOrder = staticOpt.order;
       smartDistanceKm = staticOptDist;
+      twoOptSwaps = staticOpt.swaps;
     }
   }
 
@@ -265,7 +267,7 @@ export function optimizeCollectionRoute(
     staticHours: roundTo(staticHours, 2),
     smartHours: roundTo(smartHours, 2),
     hoursSaved: roundTo(hoursSaved, 2),
-    twoOptSwaps: twoOpt.swaps
+    twoOptSwaps
   };
 }
 

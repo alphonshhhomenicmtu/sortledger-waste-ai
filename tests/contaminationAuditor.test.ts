@@ -145,4 +145,40 @@ describe('ContaminationAuditor (12-Class Engine)', () => {
     expect(result.totalWeightKg).toBe(100);
     expect(result.recyclableKg).toBe(100);
   });
+
+  it('conserves commodity value and CO2e across all 12 rows on MRF-rejected loads containing compost', () => {
+    const result = auditWasteStream([
+      { material: 'Cardboard', weightKg: 310 },
+      { material: 'PET', weightKg: 120 },
+      { material: 'Aluminum', weightKg: 42 },
+      { material: 'Compost', weightKg: 90 },
+      { material: 'Film-Plastic', weightKg: 85 },
+      { material: 'Styrofoam', weightKg: 65 },
+      { material: 'Food-Soiled-Paper', weightKg: 70 },
+      { material: 'Mixed-Trash', weightKg: 160 },
+      { material: 'E-Waste', weightKg: 18 },
+      { material: 'Battery', weightKg: 4.5 }
+    ]);
+
+    expect(result.mrfRejected).toBe(true);
+    const rowUsdSum = result.breakdown.reduce((s, r) => s + r.commodityValueUsd, 0);
+    const rowCo2eSum = result.breakdown.reduce((s, r) => s + r.co2eAvoidedTons, 0);
+    expect(rowUsdSum).toBeCloseTo(result.commodityRecoveryUsd, 1);
+    expect(rowCo2eSum).toBeCloseTo(result.co2eAvoidedMetricTons, 3);
+  });
+
+  it('accepts loads at exact 12.0% contamination and rejects strictly above 12%', () => {
+    const atBoundary = auditWasteStream([
+      { material: 'Cardboard', weightKg: 880 },
+      { material: 'Film-Plastic', weightKg: 120 }
+    ]);
+    const aboveBoundary = auditWasteStream([
+      { material: 'Cardboard', weightKg: 879 },
+      { material: 'Film-Plastic', weightKg: 121 }
+    ]);
+
+    expect(atBoundary.contaminationRatePct).toBe(12);
+    expect(atBoundary.mrfRejected).toBe(false);
+    expect(aboveBoundary.mrfRejected).toBe(true);
+  });
 });

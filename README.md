@@ -23,7 +23,7 @@ SortLedger AI keeps **12-class material auditing**, **2-opt fill-aware routing**
 ## Architecture
 
 - `src/waste/contaminationAuditor.ts`: Deterministic 12-class material & contamination risk engine (`PET`, `HDPE`, `Aluminum`, `Cardboard`, `Glass`, `Compost`, `E-Waste`, `Battery`, `Film-Plastic`, `Styrofoam`, `Food-Soiled-Paper`, `Mixed-Trash`), computing MRF rejection risk, landfill tipping savings ($/ton), commodity recovery value, and EPA-WARM-inspired CO2e avoided (metric tons).
-- `src/waste/routeOptimizer.ts`: Exact Euclidean & Haversine smart-bin route optimizer combining fill-level threshold filtering (`>= 65%`), nearest-neighbor construction, and **2-opt local search** to strictly reduce route distance, diesel liters, and fleet CO2e.
+- `src/waste/routeOptimizer.ts`: Exact Euclidean & Haversine smart-bin route optimizer combining fill-level threshold filtering (`>= 65%`), nearest-neighbor construction, and **2-opt local search** to reduce or preserve route distance (monotonicity guaranteed), diesel liters, and fleet CO2e.
 - `src/waste/auditLedger.ts`: Deterministic municipal audit record generator, RFC-4180 CSV/JSON exporter, and annualized fleet budget ROI simulator.
 - `src/main.ts`: Interactive dark-emerald sustainability ops console with live bin stream inspector, 2D SVG district route map, and budget simulator.
 
@@ -37,5 +37,5 @@ npm run build
 
 ## Verification
 
-- **Unit Tests**: `npm test` (25 Vitest assertions covering 12-class conservation, hazard flags, MRF threshold jumps, 2-opt monotonicity, Haversine distance, NaN/negative guards, and CSV escaping).
+- **Unit Tests**: `npm test` (29 Vitest tests covering 12-class conservation on clean & MRF-rejected compost loads, 12.0% boundary, hazard flags, MRF threshold jumps, 2-opt monotonicity, Haversine distance, NaN/negative guards, composition-sensitive audit IDs, and RFC-4180 CSV escaping).
 - **Production Build**: `npm run build` (`tsc --noEmit && vite build --base=./`).

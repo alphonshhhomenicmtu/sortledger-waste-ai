@@ -90,7 +90,7 @@ export const MATERIAL_SPECS: Record<WasteMaterialClass, MaterialSpec> = {
     commodityUsdPerTon: 0,
     co2eFactorPerTon: 0,
     contaminationWeight: 1.5,
-    handlingNote: 'Special e-waste stream; triggers MRF sorting rejection.'
+    handlingNote: 'Special e-waste stream; triggers high-severity hazard flag and certified diversion surcharge.'
   },
   Battery: {
     id: 'Battery',
@@ -255,8 +255,8 @@ export function auditWasteStream(
   let landfillKg = 0;
   let weightedContamKg = 0;
 
-  let rawCommodityUsd = 0;
-  let rawCo2eTons = 0;
+  let rawRecyclableCommodityUsd = 0;
+  let rawCompostCommodityUsd = 0;
 
   for (const mat of ALL_WASTE_CLASSES) {
     const kg = totals[mat];
@@ -268,12 +268,10 @@ export function auditWasteStream(
 
     if (spec.category === 'recyclable') {
       recyclableKg += kg;
-      rawCommodityUsd += tons * spec.commodityUsdPerTon;
-      rawCo2eTons += tons * spec.co2eFactorPerTon;
+      rawRecyclableCommodityUsd += tons * spec.commodityUsdPerTon;
     } else if (spec.category === 'compostable') {
       compostableKg += kg;
-      rawCommodityUsd += tons * spec.commodityUsdPerTon;
-      rawCo2eTons += tons * spec.co2eFactorPerTon;
+      rawCompostCommodityUsd += tons * spec.commodityUsdPerTon;
     } else if (spec.category === 'hazard') {
       hazardKg += kg;
     } else if (spec.category === 'contaminant') {
@@ -330,10 +328,11 @@ export function auditWasteStream(
     }
   }
 
-  // When a load is MRF-rejected, only 35% of recyclables are salvaged; compostables remain unaffected if source-separated,
-  // or overall recovery takes a realistic rejection haircut.
+  // When a load is MRF-rejected, only 35% of recyclables are salvaged while source-separated
+  // compostables retain 100% recovery, preserving exact row-to-total commodity conservation.
   const recoveryEfficiency = mrfRejected ? 0.35 : 1.0;
-  const commodityRecoveryUsd = rawCommodityUsd * recoveryEfficiency;
+  const commodityRecoveryUsd =
+    rawRecyclableCommodityUsd * recoveryEfficiency + rawCompostCommodityUsd;
   const effectiveDivertedTons = (recyclableKg * recoveryEfficiency + compostableKg) / 1000;
   const landfillTippingSavingsUsd = effectiveDivertedTons * tippingFee;
   const netDiversionValueUsd = commodityRecoveryUsd + landfillTippingSavingsUsd - mrfPenaltyRiskUsd;

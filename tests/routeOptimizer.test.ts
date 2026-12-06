@@ -102,4 +102,16 @@ describe('RouteOptimizer (2-Opt & Smart-Fill VRP)', () => {
     expect(res.fillThresholdPct).toBe(0);
     expect(res.smartOrder).toHaveLength(DEFAULT_DISTRICT_BINS.length);
   });
+
+  it('keeps smart distance monotonic and reports non-negative swaps at 0% threshold', () => {
+    const depot: Depot = { id: 'D', name: 'Depot', x: 0, y: 0 };
+    const preOptimal: SmartBin[] = [
+      { id: '1', name: 'B1', zone: 'Z', x: 0, y: 4, fillPct: 50, capacityKg: 200, contaminationRiskPct: 5 },
+      { id: '2', name: 'B2', zone: 'Z', x: 4, y: 4, fillPct: 50, capacityKg: 200, contaminationRiskPct: 5 },
+      { id: '3', name: 'B3', zone: 'Z', x: 4, y: 0, fillPct: 50, capacityKg: 200, contaminationRiskPct: 5 }
+    ];
+    const res = optimizeCollectionRoute(depot, preOptimal, { fillThresholdPct: 0 });
+    expect(res.smartDistanceKm).toBeLessThanOrEqual(res.staticDistanceKm);
+    expect(res.twoOptSwaps).toBeGreaterThanOrEqual(0);
+  });
 });

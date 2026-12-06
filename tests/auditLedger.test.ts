@@ -116,4 +116,22 @@ describe('AuditLedger & Municipal ROI Simulator', () => {
     expect(roi.roiPct).toBe(0);
     expect(Number.isFinite(roi.netAnnualBenefitUsd)).toBe(true);
   });
+
+  it('produces distinct audit IDs when composition or hazards change at identical total weight', () => {
+    const clean = auditWasteStream([
+      { material: 'PET', weightKg: 950 },
+      { material: 'Film-Plastic', weightKg: 50 }
+    ]);
+    const hazardous = auditWasteStream([
+      { material: 'PET', weightKg: 945 },
+      { material: 'Film-Plastic', weightKg: 50 },
+      { material: 'Battery', weightKg: 5 }
+    ]);
+    const route = optimizeCollectionRoute(DEFAULT_DEPOT, DEFAULT_DISTRICT_BINS);
+
+    expect(clean.totalWeightKg).toBe(hazardous.totalWeightKg);
+    const recClean = createAuditRecord('Zone A', 'Central MRF', clean, route);
+    const recHaz = createAuditRecord('Zone A', 'Central MRF', hazardous, route);
+    expect(recClean.auditId).not.toBe(recHaz.auditId);
+  });
 });
