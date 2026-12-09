@@ -174,6 +174,19 @@ function computeViewModel() {
   return { audit, route, activePreset, roi, ledgerRecord, csvPreview };
 }
 
+function formatUsd(value: number, decimals = 2): string {
+  const neg = value < 0;
+  const abs = Math.abs(value);
+  const formatted =
+    decimals === 0
+      ? Math.round(abs).toLocaleString('en-US')
+      : abs.toLocaleString('en-US', {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        });
+  return `${neg ? '-' : ''}$${formatted}`;
+}
+
 function renderKpiCardsHtml(vm: ReturnType<typeof computeViewModel>): string {
   const { audit, route, roi } = vm;
   return `
@@ -189,7 +202,7 @@ function renderKpiCardsHtml(vm: ReturnType<typeof computeViewModel>): string {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Net Load Value</div>
-      <div class="kpi-value ${audit.netDiversionValueUsd >= 0 ? 'text-emerald' : 'text-rose'}">$${audit.netDiversionValueUsd.toFixed(2)}</div>
+      <div class="kpi-value ${audit.netDiversionValueUsd >= 0 ? 'text-emerald' : 'text-rose'}">${formatUsd(audit.netDiversionValueUsd, 2)}</div>
       <div class="kpi-sub">Recovery + Tipping - $${audit.mrfPenaltyRiskUsd.toFixed(0)} penalty</div>
     </div>
     <div class="kpi-card">
@@ -199,7 +212,7 @@ function renderKpiCardsHtml(vm: ReturnType<typeof computeViewModel>): string {
     </div>
     <div class="kpi-card">
       <div class="kpi-label">Annualized Municipal ROI</div>
-      <div class="kpi-value text-emerald">$${Math.round(roi.netAnnualBenefitUsd).toLocaleString()}</div>
+      <div class="kpi-value ${roi.netAnnualBenefitUsd >= 0 ? 'text-emerald' : 'text-rose'}">${formatUsd(roi.netAnnualBenefitUsd, 0)}</div>
       <div class="kpi-sub">${roi.roiPct.toFixed(0)}% ROI · ${roi.annualCo2eAvoidedMetricTons.toFixed(0)} tCO2e/yr</div>
     </div>
   `;
@@ -302,7 +315,7 @@ function render(): void {
           ${
             audit.hazardFlags.length > 0 || audit.mrfRejected
               ? `<div class="alert-banner alert-danger">
-                  ${audit.mrfRejected ? `<strong>MRF Rejection Alert:</strong> Contamination (${audit.contaminationRatePct}%) exceeds 12% threshold — $${audit.mrfPenaltyRiskUsd.toFixed(2)} penalty risk.` : ''}
+                  ${audit.mrfRejected ? `<strong>MRF Rejection Alert:</strong> Contamination (${audit.contaminationRatePct}%) exceeds 12% threshold: ${formatUsd(audit.mrfPenaltyRiskUsd, 2)} penalty risk.` : ''}
                   ${audit.hazardFlags.map((h) => `<div><strong>${h.severity.toUpperCase()} (${h.material}):</strong> ${h.message}</div>`).join('')}
                 </div>`
               : `<div class="alert-banner alert-ok">

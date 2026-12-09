@@ -134,4 +134,42 @@ describe('AuditLedger & Municipal ROI Simulator', () => {
     const recHaz = createAuditRecord('Zone A', 'Central MRF', hazardous, route);
     expect(recClean.auditId).not.toBe(recHaz.auditId);
   });
+
+  it('produces distinct audit IDs when equal-weight contaminants differ (Film-Plastic vs Styrofoam)', () => {
+    const filmLoad = auditWasteStream([
+      { material: 'Cardboard', weightKg: 900 },
+      { material: 'Film-Plastic', weightKg: 100 }
+    ]);
+    const foamLoad = auditWasteStream([
+      { material: 'Cardboard', weightKg: 900 },
+      { material: 'Styrofoam', weightKg: 100 }
+    ]);
+    const route = optimizeCollectionRoute(DEFAULT_DEPOT, DEFAULT_DISTRICT_BINS);
+
+    expect(filmLoad.totalWeightKg).toBe(foamLoad.totalWeightKg);
+    expect(filmLoad.contaminationRatePct).toBe(foamLoad.contaminationRatePct);
+    expect(filmLoad.netDiversionValueUsd).toBe(foamLoad.netDiversionValueUsd);
+    const recFilm = createAuditRecord('Zone B', 'Central MRF', filmLoad, route);
+    const recFoam = createAuditRecord('Zone B', 'Central MRF', foamLoad, route);
+    expect(recFilm.auditId).not.toBe(recFoam.auditId);
+  });
+
+  it('reports negative net annual benefit and negative ROI on heavily contaminated MRF-rejected loads', () => {
+    const dirtyAudit = auditWasteStream(STREAM_PRESETS[1].items);
+    const route = optimizeCollectionRoute(DEFAULT_DEPOT, DEFAULT_DISTRICT_BINS);
+    const roi = simulateAnnualMunicipalRoi({
+      fleetSize: 14,
+      collectionDaysPerYear: 260,
+      dieselUsdPerLiter: 1.18,
+      crewHourlyUsd: 42,
+      annualPlatformCostPerTruckUsd: 1800,
+      audit: dirtyAudit,
+      route
+    });
+
+    expect(dirtyAudit.mrfRejected).toBe(true);
+    expect(dirtyAudit.netDiversionValueUsd).toBeLessThan(0);
+    expect(roi.netAnnualBenefitUsd).toBeLessThan(0);
+    expect(roi.roiPct).toBeLessThan(0);
+  });
 });

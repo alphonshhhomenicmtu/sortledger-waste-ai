@@ -295,7 +295,7 @@ export function auditWasteStream(
       material: 'Battery',
       weightKg: roundTo(totals.Battery, 2),
       severity: 'critical',
-      message: `${roundTo(totals.Battery, 2)} kg of batteries detected — immediate compactor fire risk.`
+      message: `${roundTo(totals.Battery, 2)} kg of batteries detected: immediate compactor fire risk.`
     });
   }
   if (totals['E-Waste'] > 0) {
@@ -303,7 +303,7 @@ export function auditWasteStream(
       material: 'E-Waste',
       weightKg: roundTo(totals['E-Waste'], 2),
       severity: 'high',
-      message: `${roundTo(totals['E-Waste'], 2)} kg of e-waste detected — requires certified electronics diversion.`
+      message: `${roundTo(totals['E-Waste'], 2)} kg of e-waste detected: requires certified electronics diversion.`
     });
   }
 

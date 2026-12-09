@@ -63,6 +63,9 @@ export function createAuditRecord(
 ): AuditLedgerRecord {
   const cleanStream = (streamName || 'Unnamed Stream').trim();
   const cleanDepot = (depotName || 'Central MRF').trim();
+  const compositionSig = audit.breakdown
+    .map((b) => `${b.material}:${b.weightKg}`)
+    .join(',');
   const hashSeed = [
     cleanStream,
     cleanDepot,
@@ -71,9 +74,13 @@ export function createAuditRecord(
     audit.diversionRatePct,
     audit.contaminationRatePct,
     audit.mrfRejected,
+    audit.mrfPenaltyRiskUsd,
     audit.netDiversionValueUsd,
+    audit.co2eAvoidedMetricTons,
     audit.hazardFlags.length,
+    compositionSig,
     route.fillThresholdPct,
+    route.staticDistanceKm,
     route.smartDistanceKm
   ].join('|');
   const shortHash = simpleDeterministicHash(hashSeed);

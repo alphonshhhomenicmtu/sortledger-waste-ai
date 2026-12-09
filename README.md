@@ -37,5 +37,5 @@ npm run build
 
 ## Verification
 
-- **Unit Tests**: `npm test` (29 Vitest tests covering 12-class conservation on clean & MRF-rejected compost loads, 12.0% boundary, hazard flags, MRF threshold jumps, 2-opt monotonicity, Haversine distance, NaN/negative guards, composition-sensitive audit IDs, and RFC-4180 CSV escaping).
+- **Unit Tests**: `npm test` (31 Vitest tests covering 12-class conservation on clean & MRF-rejected compost loads, 12.0% boundary, hazard flags, MRF threshold jumps, 2-opt monotonicity, Haversine distance, NaN/negative guards, composition-sensitive audit IDs across equal-weight contaminants, negative ROI scenarios, and RFC-4180 CSV escaping).
 - **Production Build**: `npm run build` (`tsc --noEmit && vite build --base=./`).

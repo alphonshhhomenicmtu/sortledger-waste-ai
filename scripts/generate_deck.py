@@ -1,4 +1,5 @@
 import os
+from pathlib import Path
 from reportlab.lib.pagesizes import landscape, letter
 from reportlab.lib.colors import HexColor
 from reportlab.pdfgen import canvas
@@ -43,7 +44,7 @@ def draw_slide_chrome(c: canvas.Canvas, slide_num: int, total: int, kicker: str,
     # Footer
     c.setFillColor(TEXT_MUTED)
     c.setFont("Helvetica", 9)
-    c.drawString(48, 24, "SortLedger AI  |  Arbiter Hacks V1 — Rethinking Waste Track")
+    c.drawString(48, 24, "SortLedger AI  |  Arbiter Hacks V1: Rethinking Waste Track")
     c.drawRightString(PAGE_W - 48, 24, f"Slide {slide_num} / {total}")
 
 
@@ -114,7 +115,7 @@ def build_deck(out_path: str):
         "RFC-4180 CSV & JSON audit",
         "ledgers + annualized municipal",
         "budget ROI simulator.",
-        "25/25 Vitest assertions pass."
+        "31/31 Vitest assertions pass."
     ], AMBER)
     c.setFillColor(TEXT_MUTED)
     c.setFont("Helvetica", 9.5)
@@ -268,7 +269,7 @@ def build_deck(out_path: str):
     c.showPage()
 
     # Slide 7: Engineering & Verification
-    draw_slide_chrome(c, 7, total, "06 / Engineering Rigor", "TypeScript Architecture & 25-Test Vitest Suite")
+    draw_slide_chrome(c, 7, total, "06 / Engineering Rigor", "TypeScript Architecture & 31-Test Vitest Suite")
     draw_card(c, 48, 100, 335, 385, "Clean Modular Codebase", [
         "• src/waste/contaminationAuditor.ts",
         "  12-class engine, hazard flags, MRF cliffs.",
@@ -281,15 +282,15 @@ def build_deck(out_path: str):
         "",
         "• Strict TypeScript (tsc --noEmit) + Vite."
     ], EMERALD)
-    draw_card(c, 409, 100, 335, 385, "25/25 Automated Vitest Proofs", [
+    draw_card(c, 409, 100, 335, 385, "31/31 Automated Vitest Proofs", [
         "• Weight & share conservation across",
         "  all 12 material classes.",
         "• Battery/E-Waste hazard & penalty jumps.",
         "• 2-opt uncrossing & monotonicity proofs.",
         "• Haversine Earth-arc distance checks.",
         "• NaN, Infinity, & negative input guards.",
-        "• RFC-4180 CSV quote/comma escaping.",
-        "• Headless Chrome QA: 0 console errors."
+        "• Composition-sensitive Audit IDs & CSV.",
+        "• Headless Chrome QA: 0px mobile overflow."
     ], SKY)
     c.showPage()
 
@@ -311,7 +312,7 @@ def build_deck(out_path: str):
         "  sortledger-waste-ai/",
         "• Deck PDF: .../sortledger-deck.pdf"
     ], SKY)
-    draw_card(c, 48, 85, 696, 155, "Thank You — SortLedger AI", [
+    draw_card(c, 48, 85, 696, 155, "Thank You | SortLedger AI", [
         "Cleaner recycling streams. Shorter collection routes. Verifiable municipal ROI.",
         "Ready to deploy on any campus or city waste district today."
     ], EMERALD_BRIGHT)
@@ -321,5 +322,6 @@ def build_deck(out_path: str):
 
 
 if __name__ == "__main__":
-    build_deck("/Users/mac/GENAI/agent-earn/devpost/arbiter-2026-sortledger/docs/sortledger-deck.pdf")
-    print("Generated docs/sortledger-deck.pdf")
+    out_pdf = Path(__file__).resolve().parent.parent / "docs" / "sortledger-deck.pdf"
+    build_deck(str(out_pdf))
+    print(f"Generated {out_pdf}")
